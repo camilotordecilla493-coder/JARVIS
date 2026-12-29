@@ -1,7 +1,7 @@
-
-name: JARVIS - Android APK
+name: NEXUS AEGIS - Crear APK
 
 on:
+  push:
   workflow_dispatch:
 
 jobs:
@@ -12,35 +12,44 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Configurar Node
+      - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Configurar Java
+      - name: Preparar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Preparar proyecto
-        run: |
-          unzip NEXUS_AEGIS_fuente_v0_2.zip
-          cd NEXUS_AEGIS
-          npm install
-          npm test
-          npm run build
+      - name: Descomprimir proyecto
+        run: unzip -o NEXUS_AEGIS_fuente_v0_2.zip
+
+      - name: Instalar dependencias
+        working-directory: NEXUS_AEGIS
+        run: npm install
+
+      - name: Ejecutar pruebas
+        working-directory: NEXUS_AEGIS
+        run: npm test
+
+      - name: Construir aplicación web
+        working-directory: NEXUS_AEGIS
+        run: npm run build
+
+      - name: Preparar Android
+        working-directory: NEXUS_AEGIS
+        run: bash scripts/android.sh
 
       - name: Compilar APK
+        working-directory: NEXUS_AEGIS/android
         run: |
-          cd NEXUS_AEGIS
-          bash scripts/android.sh
-          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: JARVIS-APK
+          name: NEXUS-AEGIS-APK
           path: NEXUS_AEGIS/android/app/build/outputs/apk/debug/*.apk
